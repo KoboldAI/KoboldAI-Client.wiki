@@ -1,5 +1,5 @@
 ## Introduction
-Welcome to the KoboldAI wiki!<br>
+Welcome to the KoboldAI wiki!<br> 
 This Wiki is maintained by KoboldAI's community based on their experience with the software.<br>
 
 Nevertheless, the table below lists the users who have contributed the most to this Wiki.
