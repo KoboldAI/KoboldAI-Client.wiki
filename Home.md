@@ -97,6 +97,62 @@ If you would like to manually install KoboldAI you will need some python/conda p
 
 AMD GPU's have terrible compute support, this will currently not work on Windows and will only work for a select few Linux GPU's. [You can find a list of the compatible GPU's here](https://github.com/RadeonOpenCompute/ROCm#Hardware-and-Software-Support). Any GPU that is not listed is guaranteed not to work with KoboldAI and we will not be able to provide proper support on GPU's that are not compatible with the versions of ROCm we require. Make sure to first install ROCm on your Linux system using a guide for your distribution, after that you can follow the usual linux instructions above.
 
+## Using the API
+KoboldAI has a REST API that can be accessed by adding /api to the URL that Kobold provides you (For example http://127.0.0.1:5000/api).     
+When accessing this link in a browser you will be taken to the interactive documentation.
+
+Example API use through python:
+*Kobold-API-example.py*
+
+    import requests
+    user = "User:"
+    bot = "Bot:"
+    ENDPOINT = "http://127.0.0.1:5000/api"
+    conversation_history = []
+    def get_prompt(user_msg):
+        return {
+            "prompt": f"{user_msg}",
+            "use_story": False, #Needs to be set in KoboldAI webUI
+            "use_memory": False, #Needs to be set in KoboldAI webUI
+            "use_authors_note": False, #Needs to be set in KoboldAI webUI
+            "use_world_info": False, #Needs to be set in KoboldAI webUI
+            "max_context_length": 2048,
+            "max_length": 120,
+            "rep_pen": 1.0,
+            "rep_pen_range": 2048,
+            "rep_pen_slope": 0.7,
+            "temperature": 0.7,
+            "tfs": 0.97,
+            "top_a": 0.8,
+            "top_k": 0,
+            "top_p": 0.5,
+            "typical": 0.19,
+            "sampler_order": [6,0,1,3,4,2,5], 
+            "singleline": False,
+            "sampler_seed": 69420, # Use specific seed for text generation?
+            "sampler_full_determinism": False, # Always give same output with same settings?
+            "frmttriminc": False, #Trim incomplete sentences
+            "frmtrmblln": False, #Remove blank lines
+            "stop_sequence": ["\n\n\n\n\n", f"{user}"]
+            }
+    while True:
+        try:
+            user_message = input(f"{user}")
+            if len(user_message.strip()) < 1:
+                print(f"{bot}Please provide a valid input.")
+                continue
+            fullmsg = f"{conversation_history[-1] if conversation_history else ''}{user} {user_message}\n{bot} "
+            prompt = get_prompt(fullmsg)
+            response = requests.post(f"{ENDPOINT}/api/v1/generate", json=prompt)
+            if response.status_code == 200:
+                results = response.json()['results']
+                text = results[0]['text']
+                response_text = text.split('\n')[0].replace("  ", " ")
+                conversation_history.append(f"{fullmsg}{response_text}\n")
+            print(f"{bot} {response_text}")
+        except Exception as e:
+            print(f"An error occurred: {e}")
+
 ## License
 
 KoboldAI is licensed with a AGPL license, in short this means that it can be used by anyone for any purpose. However, if you decide to make a publicly available instance your users are entitled to a copy of the source code including all modifications that you have made (which needs to be available trough an interface such as a button on your website), you may also not distribute this project in a form that does not contain the source code (Such as compiling / encrypting the code and distributing this version without also distributing the source code that includes the changes that you made. You are allowed to distribute this in a closed form if you also provide a separate archive with the source code.).
