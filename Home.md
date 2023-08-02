@@ -105,10 +105,12 @@ Example API use through python:
 *Kobold-API-example.py*
 
     import requests
+
     user = "User:"
     bot = "Bot:"
     ENDPOINT = "http://127.0.0.1:5000/api"
-    conversation_history = []
+    conversation_history = [] # using a list to update conversation history is more memory efficient than constantly updating a string
+
     def get_prompt(user_msg):
         return {
             "prompt": f"{user_msg}",
@@ -135,21 +137,26 @@ Example API use through python:
             "frmtrmblln": False, #Remove blank lines
             "stop_sequence": ["\n\n\n\n\n", f"{user}"]
             }
+
     while True:
         try:
             user_message = input(f"{user}")
+
             if len(user_message.strip()) < 1:
                 print(f"{bot}Please provide a valid input.")
                 continue
-            fullmsg = f"{conversation_history[-1] if conversation_history else ''}{user} {user_message}\n{bot} "
-            prompt = get_prompt(fullmsg)
-            response = requests.post(f"{ENDPOINT}/api/v1/generate", json=prompt)
+
+            fullmsg = f"{conversation_history[-1] if conversation_history else ''}{user} {user_message}\n{bot} " # Add all of conversation history if it exists and add User and Bot names
+            prompt = get_prompt(fullmsg) # Process prompt into KoboldAI API format
+            response = requests.post(f"{ENDPOINT}/api/v1/generate", json=prompt) # Send prompt to API
+
             if response.status_code == 200:
-                results = response.json()['results']
-                text = results[0]['text']
-                response_text = text.split('\n')[0].replace("  ", " ")
-                conversation_history.append(f"{fullmsg}{response_text}\n")
+                results = response.json()['results'] # Set results as JSON response
+                text = results[0]['text'] # inside results, look in first group for section labeled 'text'
+                response_text = text.split('\n')[0].replace("  ", " ") # Optional, keep only the text before a new line, and replace double spaces with normal ones
+                conversation_history.append(f"{fullmsg}{response_text}\n") # Add the response to the end of your conversation history
             print(f"{bot} {response_text}")
+
         except Exception as e:
             print(f"An error occurred: {e}")
 
