@@ -108,7 +108,7 @@ Example API use through python:
 
     user = "User:"
     bot = "Bot:"
-    ENDPOINT = "http://127.0.0.1:5000/api"
+    ENDPOINT = "http://127.0.0.1:5000"
     conversation_history = [] # using a list to update conversation history is more memory efficient than constantly updating a string
 
     def get_prompt(user_msg):
