@@ -1,0 +1,1 @@
+https://github.com/KoboldAI/KoboldAI-Client.wiki.git
